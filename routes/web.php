@@ -59,9 +59,9 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware(['checkislogin'])->group(function () {
 
     // Super Admin: akses semua fitur User
-    Route::middleware(['checkrole:Super Admin'])->group(function () {
+    // Route::middleware(['checkrole:Super Admin'])->group(function () {
         Route::resource('user', UserController::class);
-    });
+    // });
 
     // Super Admin dan Mitra: akses fitur Pelanggan
     Route::middleware(['checkrole:Super Admin,mitra'])->group(function () {
@@ -69,3 +69,11 @@ Route::middleware(['checkislogin'])->group(function () {
     });
 
 });
+
+Route::get('/auth/redirect-google',
+    [AuthController::class, 'redirectToGoogle']
+)->name('redirect.google');
+
+Route::get('/google/callback',
+    [AuthController::class, 'handleGoogleCallback']
+)->name('google.callback');

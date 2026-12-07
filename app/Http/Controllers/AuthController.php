@@ -1,8 +1,11 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use GuzzleHttp\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
@@ -59,5 +62,39 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    public function redirectToGoogle()
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function handleGoogleCallback()
+    {
+        //$googleUser = Socialite::driver('google')->user();
+
+        $googleUser = Socialite::driver('google')
+                        ->SetHttpClient(new Client(['verifiy'=>false]))
+                        ->stateless()
+                        ->user();
+
+        $email_user = $googleUser->email;
+
+        //dd($email_user);
+
+        // - Cek Apakah email ada
+        $user = User::where('email',$email_user)->first();
+
+        // - jika ada -> redirect dashbaord
+        if($user){
+            Auth::login($user);
+            session(['last_login' => now()]);
+            return redirect()->intended(route('dashboard.index'));
+        }
+
+        // - jika tidak -> redirect ke halman login + info errornya
+        return redirect()->route('auth.login')
+                ->withErrors('Email '.$email_user.' tidak dikenali!');
+
     }
 }
